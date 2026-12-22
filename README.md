@@ -19,7 +19,7 @@ A skill is a set of instructions your agent will follow, so it is worth checking
 |---|---|
 | Claude starts | Scans everything and warns you if it finds something |
 | A skill is added or changed | Sends a macOS notification; if the skill is malicious, it is not loaded |
-| You send a message or Claude runs a command | Checks again and warns only if there is something new |
+| You send a message | Checks again and warns only if there is something new |
 | A malicious skill is used | Blocks it |
 | Claude uses a suspicious skill, or runs a command that touches a flagged one | Asks for confirmation |
 | Claude tries to install from a listed source | Blocks it before anything is downloaded |
