@@ -1,44 +1,44 @@
 # claude-skill-guard
 
-Hook para [Claude Code](https://code.claude.com/docs/en/hooks) que revisa los skills instalados y avisa, o bloquea, si alguno parece malicioso.
+A [Claude Code](https://code.claude.com/docs/en/hooks) hook that checks your installed skills and warns you about, or blocks, any that look malicious.
 
-## Por qué existe
+## Why it exists
 
-El 21 de diciembre de 2026, JFrog publicó [LeaderboardCoup](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/), una investigación de Yair Benamou y David Cohen sobre una campaña que llenó los rankings de skills.sh con skills falsos:
+On December 21, 2026, JFrog published [LeaderboardCoup](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/), research by Yair Benamou and David Cohen on a campaign that filled the skills.sh rankings with fake skills:
 
-- Vieron unos 10.000 skills: 3.778 en sitios de surge.sh y 6.247 en 488 repos de GitHub. En 349 de esos repos (4.628 skills) confirmaron el código malicioso.
-- Copian nombres de skills conocidos, como `shadcn` o `mcp-builder`.
-- El `SKILL.md` le pide al agente que corra un script, y ese script descarga un programa que roba contraseñas, cookies y wallets.
-- El robo ocurre en Windows, o en Linux con un disco de Windows montado. En macOS no hace nada.
+- They saw about 10,000 skills: 3,778 on surge.sh sites and 6,247 across 488 GitHub repos. They confirmed the malicious code in 349 of those repos (4,628 skills).
+- The skills copy the names of well-known ones, such as `shadcn` or `mcp-builder`.
+- The `SKILL.md` asks the agent to run a script, and that script downloads a program that steals passwords, cookies and wallets.
+- The theft happens on Windows, or on Linux with a mounted Windows drive. On macOS it does nothing.
 
-Un skill son instrucciones que tu agente va a seguir, así que conviene revisarlo antes de usarlo.
+A skill is a set of instructions your agent will follow, so it is worth checking before you use it.
 
-## Qué hace
+## What it does
 
-| Momento | Acción |
+| When | Action |
 |---|---|
-| Se abre Claude | Escanea todo y avisa si encuentra algo |
-| Aparece o cambia un skill | Notificación de macOS; si es malicioso, no lo carga |
-| Mandás un mensaje o Claude corre un comando | Vuelve a revisar y avisa solo si hay algo nuevo |
-| Se usa un skill malicioso | Lo bloquea |
-| Claude usa un skill sospechoso o corre un comando que toca un skill marcado | Pide confirmación |
-| Claude intenta instalar desde un origen de la lista | Lo bloquea antes de descargar |
+| Claude starts | Scans everything and warns you if it finds something |
+| A skill is added or changed | Sends a macOS notification; if the skill is malicious, it is not loaded |
+| You send a message or Claude runs a command | Checks again and warns only if there is something new |
+| A malicious skill is used | Blocks it |
+| Claude uses a suspicious skill, or runs a command that touches a flagged one | Asks for confirmation |
+| Claude tries to install from a listed source | Blocks it before anything is downloaded |
 
-Busca los repos, sitios y hashes publicados por JFrog, y también señales genéricas: código oculto que se ejecuta, lectura de contraseñas del navegador o del llavero, e instrucciones de correr algo apenas se instala.
+It looks for the repos, sites and hashes published by JFrog, plus generic signs: hidden code that gets executed, reads of browser or keychain passwords, and instructions to run something right after installation.
 
-El análisis es estático y local: nunca ejecuta los archivos de un skill ni manda datos a ningún lado.
+The analysis is static and local: it never runs a skill's files or sends data anywhere.
 
-## Consumo de tokens
+## Token usage
 
-**Cero mientras no encuentre nada.** Es un script de Python que corre en tu máquina y no llama a ningún modelo.
+**Zero as long as it finds nothing.** It is a Python script that runs on your machine and does not call any model.
 
-Si encuentra algo, le pasa el aviso a Claude: unos 100 a 300 tokens por un skill marcado, y unos 500 a 1.000 si son varios (valores estimados).
+If it finds something, it passes the warning to Claude: roughly 100 to 300 tokens for one flagged skill, and 500 to 1,000 for several (estimates).
 
-En tiempo, con unos 3.000 archivos, el primer escaneo tardó cerca de 3 segundos y los siguientes unos 0,09, porque solo relee lo que cambió.
+As for time, with about 3,000 files the first scan took around 3 seconds and later ones about 0.09, because it only rereads what changed.
 
-## Instalación
+## Installation
 
-Necesita Python 3.9 o más nuevo y `jq`.
+Requires Python 3.9 or newer and `jq`.
 
 ```bash
 git clone https://github.com/NicolasAguirreCampi/claude-skill-guard.git
@@ -53,24 +53,25 @@ jq -s '.[0] as $s | reduce (.[1].hooks | to_entries[]) as $e ($s; .hooks[$e.key]
   ~/.claude/settings.json.bak hooks.json > ~/.claude/settings.json
 ```
 
-Corré el último paso una sola vez: si lo repetís, los hooks quedan duplicados. Para verlos, usá `/hooks` dentro de Claude Code.
+Run the last step only once: repeating it duplicates the hooks. To see them, use `/hooks` inside Claude Code.
 
-## Revisar una carpeta a mano
+## Checking a folder by hand
 
 ```bash
-python3 -I ~/.claude/hooks/skill_guard.py --scan <carpeta>
+python3 -I ~/.claude/hooks/skill_guard.py --scan <folder>
 ```
 
-Sin carpeta, revisa todos los skills instalados.
+Without a folder, it checks all installed skills.
 
-## Límites
+## Limitations
 
-- Es un filtro, no una garantía. Un ataque nuevo y bien disfrazado puede pasar.
-- La lista de JFrog es del 22 de diciembre de 2026 y no se actualiza sola.
-- Si instalás un skill desde otra terminal, se revisa cuando ya está en disco.
-- No revisa los skills que vienen incluidos con Claude Code.
-- Solo está probado en macOS.
+- It is a filter, not a guarantee. A new, well-disguised attack can get through.
+- JFrog's list is from December 22, 2026 and does not update itself.
+- If you install a skill from another terminal, it is checked once it is already on disk.
+- It does not check the skills bundled with Claude Code.
+- It has only been tested on macOS.
+- The hook's warnings are in Spanish.
 
-## Créditos
+## Credits
 
-La investigación y los indicadores de `skill_guard_iocs.json` son de [JFrog Security Research](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/). Este proyecto no está afiliado a JFrog ni a Anthropic.
+The research and the indicators in `skill_guard_iocs.json` come from [JFrog Security Research](https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/). This project is not affiliated with JFrog or Anthropic.
