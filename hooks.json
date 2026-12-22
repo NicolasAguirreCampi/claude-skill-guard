@@ -1,0 +1,79 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Skill|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.claude/hooks/skill_guard.py",
+            "timeout": 30,
+            "statusMessage": "Checking skills"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.claude/hooks/skill_guard.py",
+            "timeout": 30,
+            "statusMessage": "Checking skills"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.claude/hooks/skill_guard.py",
+            "timeout": 30,
+            "statusMessage": "Checking skills"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.claude/hooks/skill_guard.py",
+            "timeout": 30,
+            "statusMessage": "Checking skills"
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.claude/hooks/skill_guard.py",
+            "timeout": 30,
+            "statusMessage": "Checking skills"
+          }
+        ]
+      }
+    ],
+    "ConfigChange": [
+      {
+        "matcher": "skills",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I ~/.claude/hooks/skill_guard.py",
+            "timeout": 30,
+            "statusMessage": "Checking skills"
+          }
+        ]
+      }
+    ]
+  }
+}
