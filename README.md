@@ -70,7 +70,6 @@ Without a folder, it checks all installed skills.
 - If you install a skill from another terminal, it is checked once it is already on disk.
 - It does not check the skills bundled with Claude Code.
 - It has only been tested on macOS.
-- The hook's warnings are in Spanish.
 
 ## Credits
 
